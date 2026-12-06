@@ -23,7 +23,7 @@ http:
   routers:
 
     # standard auth requests from end users etc....
-    # http://auth.localhost
+    # http://admin.localhost/realms/masteradmin
     keycloak-router:
       entryPoints:
         - "web"

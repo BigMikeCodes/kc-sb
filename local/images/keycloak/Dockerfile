@@ -1,5 +1,5 @@
 ### Build
-FROM quay.io/keycloak/keycloak:26.7.1 AS builder
+FROM quay.io/keycloak/keycloak:26.8.2 AS builder
 
 # Enable health and metrics support
 ENV KC_HEALTH_ENABLED=true
