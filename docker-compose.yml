@@ -8,7 +8,7 @@ services:
 
   # Postgres
   pg:
-    image: "postgres:18-alpine"
+    image: "postgres:19-alpine"
     ports:
       - "5432:5432"
     environment:
@@ -16,7 +16,7 @@ services:
       - POSTGRES_PASSWORD=postgrespassword
       - POSTGRES_DB=postgres
     volumes:
-      - pg:/var/lib/postgresql/data
+      - pg:/var/lib/postgresql
     healthcheck:
       test: [ "CMD-SHELL", "pg_isready --username=postgres --dbname=postgres" ]
       interval: 5s
@@ -103,14 +103,14 @@ services:
 
   # Otel sink, view logs traces & metrics
   aspire:
-    image: "mcr.microsoft.com/dotnet/aspire-dashboard"
+    image: "mcr.microsoft.com/dotnet/aspire-dashboard:13.6.0"
     environment:
       - ASPIRE_DASHBOARD_UNSECURED_ALLOW_ANONYMOUS=true
 
   # All inbound traffic via traefik, see config under ./traefik
   # Allows easier routing via .localhost
   proxy:
-    image: "traefik:v3.7.10"
+    image: "traefik:v3.8.0"
     ports:
       - "80:80"
       - "8080:8080"
