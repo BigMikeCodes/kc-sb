@@ -103,7 +103,7 @@ services:
 
   # Otel sink, view logs traces & metrics
   aspire:
-    image: "mcr.microsoft.com/dotnet/aspire-dashboard"
+    image: "mcr.microsoft.com/dotnet/aspire-dashboard:13.6.0"
     environment:
       - ASPIRE_DASHBOARD_UNSECURED_ALLOW_ANONYMOUS=true
 
