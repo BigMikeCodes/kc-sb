@@ -76,6 +76,24 @@ resource "keycloak_openid_client" "default_client" {
   direct_access_grants_enabled = true
 }
 
+
+# BFF client
+resource "keycloak_openid_client" "bff_client" {
+  realm_id = keycloak_realm.kc_sb_realm.id
+  client_id = "bff-client"
+  name = "bff"
+  description = "Private client used by the backend for frontend (bff)"
+  access_type = "CONFIDENTIAL"
+  valid_redirect_uris = var.login_redirect_uris
+  valid_post_logout_redirect_uris = []
+  pkce_code_challenge_method = "S256"
+  use_refresh_tokens = true
+
+  # Flows
+  standard_flow_enabled = true
+  direct_access_grants_enabled = true
+}
+
 # Service account - used by the api
 resource "keycloak_openid_client" "api_service_account_client" {
   realm_id = keycloak_realm.kc_sb_realm.id
