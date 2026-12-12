@@ -9,8 +9,6 @@ services:
   # Postgres
   pg:
     image: "postgres:19-alpine"
-    ports:
-      - "5432:5432"
     environment:
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=postgrespassword
@@ -47,7 +45,7 @@ services:
       - KC_DB_URL_HOST=pg
       - KC_DB_URL_PORT=5432
       - KC_DB_URL_DATABASE=kc
-      - KC_DB_USERNAME=keycloak
+      - KC_DB_USERNAME=kc_keycloak
       - KC_DB_PASSWORD=password123
 
       # admin
@@ -113,6 +111,7 @@ services:
     image: "traefik:v3.8.0"
     ports:
       - "80:80"
+      - "5432:5432"
       - "8080:8080"
     volumes:
       - ./local/traefik/traefik.yml:/etc/traefik/traefik.yml:ro
