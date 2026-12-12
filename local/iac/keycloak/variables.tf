@@ -24,8 +24,8 @@ variable "login_redirect_uris" {
     "http://api.127.0.0.1/oidc/login-callback",
 
     # Local debug
-    "https://localhost/login/oauth2/code/kc",
-    "http://127.0.0.1/login/oauth2/code/kc",
-    "http://localhost/login/oauth2/code/kc",
+    "https://localhost:8081/login/oauth2/code/kc",
+    "http://127.0.0.1:8081/login/oauth2/code/kc",
+    "http://localhost:8081/login/oauth2/code/kc",
   ]
 }
