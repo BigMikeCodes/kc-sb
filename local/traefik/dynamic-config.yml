@@ -50,3 +50,19 @@ http:
         - "web"
       rule: Host(`ob.localhost`)
       service: openbao-service
+
+tcp:
+  services:
+    postgres-service:
+      loadBalancer:
+        servers:
+          - address: pg:5432
+
+  routers:
+    # Postgres - pg.localhost:5432 (sslmode=require, traefik terminates TLS & routes on SNI)
+    postgres-router:
+      entryPoints:
+        - "postgres"
+      rule: HostSNI(`pg.localhost`)
+      service: postgres-service
+      tls: {}

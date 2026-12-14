@@ -20,64 +20,19 @@ provider "postgresql" {
 }
 
 
-### Database Owner
-resource "postgresql_role" "kc_owner" {
-  name  = "kc_owner"
-  login = false
-}
+# Keycloak
+# Keycloak runs its own Liquibase migrations, so its login role is granted the
+# owner role (DDL) rather than readwrite.
+module "kc_database" {
+  source = "./modules/database"
 
-resource "postgresql_database" "kc" {
-  name              = "kc"
-  owner             = postgresql_role.kc_owner.name
-  lc_collate        = "en_US.UTF-8"
-  lc_ctype          = "en_US.UTF-8"
-  connection_limit  = -1
-  allow_connections = true
-}
+  name = "kc"
 
-## Role for the keycloak (not login)
-resource "postgresql_role" "keycloak_application" {
-  name  = "keycloak_application"
-  login = false
-}
+  login_roles = {
+    keycloak = { grant = "owner" } # => kc_keycloak
+  }
 
-resource "postgresql_grant" "database" {
-  database    = postgresql_database.kc.name
-  role        = postgresql_role.keycloak_application.name
-  schema      = "public"
-  object_type = "database"
-  privileges  = ["CONNECT", "TEMPORARY"]
-}
-
-resource "postgresql_grant" "schema" {
-  database    = postgresql_database.kc.name
-  role        = postgresql_role.keycloak_application.name
-  schema      = "public"
-  object_type = "schema"
-  privileges  = ["CREATE", "USAGE"]
-}
-
-resource "postgresql_grant" "table" {
-  database    = postgresql_database.kc.name
-  role        = postgresql_role.keycloak_application.name
-  schema      = "public"
-  object_type = "table"
-  privileges  = ["SELECT", "INSERT", "UPDATE", "DELETE", "TRUNCATE", "REFERENCES", "TRIGGER"]
-}
-
-resource "postgresql_grant" "sequence_grant" {
-  database    = postgresql_database.kc.name
-  role        = postgresql_role.keycloak_application.name
-  schema      = "public"
-  object_type = "sequence"
-  privileges  = ["SELECT", "UPDATE", "USAGE"]
-}
-
-# The actual login
-resource "postgresql_role" "keycloak" {
-  name                = "keycloak"
-  login               = true
-  roles               = [postgresql_role.keycloak_application.name]
-  password_wo         = "password123"
-  password_wo_version = 1
+  login_role_passwords = {
+    keycloak = "password123"
+  }
 }

@@ -4,6 +4,8 @@ api:
 entrypoints:
   web:
     address: :80
+  postgres:
+    address: :5432
 
 providers:
   file:
