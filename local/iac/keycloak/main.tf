@@ -149,3 +149,15 @@ resource "vault_kv_secret_v2" "keycloak_credentials" {
     client_secret = keycloak_openid_client.api_service_account_client.client_secret
   })
 }
+
+
+resource "vault_kv_secret_v2" "bff_client_secrets" {
+  mount               = vault_mount.app_kv2.path
+  name                = "dev/keycloak/bff-client"
+  delete_all_versions = true
+
+  data_json = jsonencode({
+    client_id     = keycloak_openid_client.bff_client.client_id
+    client_secret = keycloak_openid_client.bff_client.client_secret
+  })
+}
