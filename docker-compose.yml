@@ -2,6 +2,7 @@ volumes:
   pg:
   tofu-pg-state:
   tofu-kc-state:
+  tofu-ob-state:
   ob:
 
 services:
@@ -74,6 +75,9 @@ services:
     depends_on:
       pg:
         condition: service_healthy
+      # creates the kc database & user
+      tofu-pg:
+        condition: service_completed_successfully
 
     # The keycloak image is stripped down, can't use curl/ wget etc...
     # TODO: investigate using a custom image for this that is built from a docker file that has curl/wget or a custom binary
@@ -95,6 +99,9 @@ services:
     depends_on:
       keycloak:
         condition: service_healthy
+      # creates the kv mount & role used to write the client secrets
+      tofu-ob:
+        condition: service_completed_successfully
     volumes:
       - ./local/iac/keycloak:/workspace:ro
       - tofu-kc-state:/tofu
@@ -125,5 +132,42 @@ services:
       - BAO_CONFIG_PATH=/bao/config
     volumes:
       - ob:/openbao/file
-      - ./local/openbao:/bao/config:ro
+      - ./local/openbao/server:/bao/config:ro
     command: server
+    healthcheck:
+      # The bao cli can't be used here, it reads BAO_CONFIG_PATH as a cli config file & fails.
+      # sys/health only returns a 200 when initialised, unsealed & active
+      test: [ "CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8200/v1/sys/health" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # OpenBao IaC - mounts, policies, roles & users
+  tofu-ob:
+    build:
+      context: local/images/opentofu
+      dockerfile: Dockerfile
+    depends_on:
+      ob:
+        condition: service_healthy
+    volumes:
+      - ./local/iac/openbao:/workspace:ro
+      - tofu-ob-state:/tofu
+
+  # Renders app secrets to ./local/secrets/{bff,api}.properties
+  ob-agent:
+    image: "openbao/openbao:2.6.1"
+    # Host uid:gid, so the rendered files are readable by apps running on the host
+    user: "1000:1000"
+    command: [ "agent", "-config=/agent/agent.hcl" ]
+    depends_on:
+      ob:
+        condition: service_healthy
+      # writes the secrets, its dependency tofu-ob creates the agent policy & approle
+      tofu-kc:
+        condition: service_completed_successfully
+    volumes:
+      - ./local/openbao/agent:/agent:ro
+      - ./local/secrets:/secrets
+    restart: unless-stopped

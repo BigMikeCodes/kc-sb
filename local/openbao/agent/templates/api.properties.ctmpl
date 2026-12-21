@@ -1,0 +1,4 @@
+{{- with secret "app-secrets/data/dev/keycloak/service-account-api-client" -}}
+keycloak.clientId={{ .Data.data.client_id }}
+keycloak.clientSecret={{ .Data.data.client_secret }}
+{{ end -}}
