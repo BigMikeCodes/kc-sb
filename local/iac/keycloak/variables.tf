@@ -21,6 +21,11 @@ variable "login_redirect_uris" {
   type = list(string)
   default = [
     "http://api.localhost/oidc/login-callback",
-    "http://api.127.0.0.1/oidc/login-callback"
+    "http://api.127.0.0.1/oidc/login-callback",
+
+    # Local debug
+    "https://localhost:8081/login/oauth2/code/kc",
+    "http://127.0.0.1:8081/login/oauth2/code/kc",
+    "http://localhost:8081/login/oauth2/code/kc",
   ]
 }

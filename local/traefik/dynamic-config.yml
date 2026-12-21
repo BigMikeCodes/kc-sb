@@ -23,7 +23,7 @@ http:
   routers:
 
     # standard auth requests from end users etc....
-    # http://admin.localhost/realms/masteradmin
+    # http://auth.localhost/realms/kc-sb/.well-known/openid-configuration
     keycloak-router:
       entryPoints:
         - "web"

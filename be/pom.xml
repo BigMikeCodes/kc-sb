@@ -5,7 +5,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.2.0</version>
+        <version>4.2.1</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
     <groupId>dev.michaelfarrant</groupId>
@@ -22,7 +22,7 @@
 
     <properties>
         <java.version>25</java.version>
-        <spring-cloud.version>2026.0.0</spring-cloud.version>
+        <spring-cloud.version>2026.0.1</spring-cloud.version>
         <keycloak-admin-client.version>26.0.9</keycloak-admin-client.version>
         <jib.version>3.5.1</jib.version>
         <git-commit.version>9.0.2</git-commit.version>

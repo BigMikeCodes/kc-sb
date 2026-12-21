@@ -36,3 +36,21 @@ module "kc_database" {
     keycloak = "password123"
   }
 }
+
+# BFF
+# Migrations run outside the app via Flyway, so DDL and DML are split across two logins.
+module "bff_database" {
+  source = "./modules/database"
+
+  name = "bff"
+
+  login_roles = {
+    flyway = { grant = "owner" }     # => bff_flyway (migrations, DDL)
+    app    = { grant = "readwrite" } # => bff_app    (application, DML only)
+  }
+
+  login_role_passwords = {
+    flyway = "password123"
+    app    = "password123"
+  }
+}
