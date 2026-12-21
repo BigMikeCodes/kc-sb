@@ -40,3 +40,7 @@ build/
 
 ### traefik logs
 /local/traefik/logs
+
+### Secrets rendered by the openbao agent
+/local/secrets/*
+!/local/secrets/.gitkeep

@@ -1,0 +1,4 @@
+{{- with secret "app-secrets/data/dev/keycloak/bff-client" -}}
+spring.security.oauth2.client.registration.kc.client-id={{ .Data.data.client_id }}
+spring.security.oauth2.client.registration.kc.client-secret={{ .Data.data.client_secret }}
+{{ end -}}

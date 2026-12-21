@@ -26,11 +26,15 @@ provider "keycloak" {
 
 provider "vault" {
   address = "http://ob:8200"
+
+  # This role can only write keycloak secrets, it isn't allowed to create child tokens
+  skip_child_token = true
+
   auth_login {
     path = "/auth/approle/login"
     parameters = {
-      role_id   = "local-dev-tofu-role-id"
-      secret_id = "local-dev-tofu-secret-id"
+      role_id   = "local-dev-tofu-keycloak-role-id"
+      secret_id = "local-dev-tofu-keycloak-secret-id"
     }
   }
 }
@@ -128,19 +132,9 @@ resource "keycloak_group" "admin_group" {
 }
 
 
-# add the kv secrets engine
-resource "vault_mount" "app_kv2" {
-  path = "app-secrets"
-  type = "kv-v2"
-  options = {
-    version = "2"
-    type    = "kv-v2"
-  }
-  description = "Application secrets"
-}
-
+# Client secrets. The app-secrets mount & the policy for this stack are in local/iac/openbao
 resource "vault_kv_secret_v2" "keycloak_credentials" {
-  mount               = vault_mount.app_kv2.path
+  mount               = "app-secrets"
   name                = "dev/keycloak/service-account-api-client"
   delete_all_versions = true
 
@@ -152,7 +146,7 @@ resource "vault_kv_secret_v2" "keycloak_credentials" {
 
 
 resource "vault_kv_secret_v2" "bff_client_secrets" {
-  mount               = vault_mount.app_kv2.path
+  mount               = "app-secrets"
   name                = "dev/keycloak/bff-client"
   delete_all_versions = true
 

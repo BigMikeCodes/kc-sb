@@ -16,11 +16,10 @@ listener "tcp" {
   tls_disable = "true"
 }
 
+# Only runs the first time the server is initialised, changes need a new volume.
+# Keep to the minimum opentofu needs to login, everything else is in local/iac/openbao
 initialize "bootstrap" {
-  
-  #####
-  # opentofu
-  #####
+
   request "enable_approle" {
     operation = "update"
     path      = "sys/auth/approle"
@@ -58,37 +57,4 @@ initialize "bootstrap" {
     path      = "auth/approle/role/tofu-role/custom-secret-id"
     data = { secret_id = "local-dev-tofu-secret-id" }
   }
-
-  #####
-  # Admin UI
-  #####
-  request "enable_userpass" {
-    operation = "update"
-    path      = "sys/auth/userpass"
-    data      = { type = "userpass" }
-  }
-
-  # Create a root-level policy for UI browsing
-  request "create_ui_admin_policy" {
-    operation = "update"
-    path      = "sys/policies/acl/ui-admin-policy"
-    data = {
-      policy = <<-EOP
-        path "*" {
-          capabilities = ["create", "read", "update", "delete", "list", "sudo"]
-        }
-      EOP
-    }
-  }
-
-  # Create user 'admin' with password 'password123'
-  request "create_ui_user" {
-    operation = "update"
-    path      = "auth/userpass/users/admin"
-    data = { 
-      password = "password123"
-      token_policies = ["ui-admin-policy"] 
-    }
-  }
-
 }
